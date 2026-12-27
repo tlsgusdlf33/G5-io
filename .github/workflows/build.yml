@@ -1,0 +1,53 @@
+name: Build G5 ResaleHelper
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch private source
+        uses: actions/checkout@v4
+        with:
+          repository: tlsgusdlf33/G5
+          ref: main
+          token: ${{ secrets.G5_TOKEN }}
+          path: src
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+
+      - name: Unit tests and build APK/AAB
+        working-directory: src
+        run: |
+          gradle --no-daemon testDebugUnitTest assembleDebug bundleRelease
+          ls -la app/build/outputs/apk/debug app/build/outputs/bundle/release
+
+      - name: Return build outputs to private repository release
+        env:
+          GH_TOKEN: ${{ secrets.G5_TOKEN }}
+        run: |
+          mkdir -p out
+          cp src/app/build/outputs/apk/debug/app-debug.apk out/ResaleHelper-v0.1.0-stage1.apk
+          cp src/app/build/outputs/bundle/release/app-release.aab out/ResaleHelper-v0.1.0-stage1.aab
+          cd src && SRC_SHA=$(git rev-parse HEAD) && cd ..
+          NOTES="Stage 1 build from private source commit ${SRC_SHA}. Debug APK for device check; AAB is unsigned until the upload key stage."
+          if gh release view stage1-v0.1.0 --repo tlsgusdlf33/G5 > /dev/null 2>&1; then
+            gh release upload stage1-v0.1.0 out/ResaleHelper-v0.1.0-stage1.apk out/ResaleHelper-v0.1.0-stage1.aab --repo tlsgusdlf33/G5 --clobber
+          else
+            gh release create stage1-v0.1.0 out/ResaleHelper-v0.1.0-stage1.apk out/ResaleHelper-v0.1.0-stage1.aab --repo tlsgusdlf33/G5 --title "현금화 도우미 v0.1.0 (1단계)" --notes "$NOTES"
+          fi
