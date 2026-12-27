@@ -42,12 +42,12 @@ jobs:
           GH_TOKEN: ${{ secrets.G5_TOKEN }}
         run: |
           mkdir -p out
-          cp src/app/build/outputs/apk/debug/app-debug.apk out/ResaleHelper-v0.1.0-stage1.apk
-          cp src/app/build/outputs/bundle/release/app-release.aab out/ResaleHelper-v0.1.0-stage1.aab
+          cp src/app/build/outputs/apk/debug/app-debug.apk out/ResaleHelper-v0.2.0-stage2.apk
+          cp src/app/build/outputs/bundle/release/app-release.aab out/ResaleHelper-v0.2.0-stage2.aab
           cd src && SRC_SHA=$(git rev-parse HEAD) && cd ..
-          NOTES="Stage 1 build from private source commit ${SRC_SHA}. Debug APK for device check; AAB is unsigned until the upload key stage."
-          if gh release view stage1-v0.1.0 --repo tlsgusdlf33/G5 > /dev/null 2>&1; then
-            gh release upload stage1-v0.1.0 out/ResaleHelper-v0.1.0-stage1.apk out/ResaleHelper-v0.1.0-stage1.aab --repo tlsgusdlf33/G5 --clobber
+          NOTES="Stage 2 build from private source commit ${SRC_SHA}. Debug APK for device check; AAB is unsigned until the upload key stage."
+          if gh release view stage2-v0.2.0 --repo tlsgusdlf33/G5 > /dev/null 2>&1; then
+            gh release upload stage2-v0.2.0 out/ResaleHelper-v0.2.0-stage2.apk out/ResaleHelper-v0.2.0-stage2.aab --repo tlsgusdlf33/G5 --clobber
           else
-            gh release create stage1-v0.1.0 out/ResaleHelper-v0.1.0-stage1.apk out/ResaleHelper-v0.1.0-stage1.aab --repo tlsgusdlf33/G5 --title "현금화 도우미 v0.1.0 (1단계)" --notes "$NOTES"
+            gh release create stage2-v0.2.0 out/ResaleHelper-v0.2.0-stage2.apk out/ResaleHelper-v0.2.0-stage2.aab --repo tlsgusdlf33/G5 --title "현금화 도우미 v0.2.0 (2단계)" --notes "$NOTES"
           fi
