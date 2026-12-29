@@ -26,10 +26,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle 8.7
+      - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: "8.7"
+          gradle-version: "8.13"
 
       - name: Decode upload keystore from private source
         working-directory: src
@@ -48,12 +48,12 @@ jobs:
           GH_TOKEN: ${{ secrets.G5_TOKEN }}
         run: |
           mkdir -p out
-          cp src/app/build/outputs/apk/release/app-release.apk out/ResaleHelper-v0.5.0.apk
-          cp src/app/build/outputs/bundle/release/app-release.aab out/ResaleHelper-v0.5.0.aab
+          cp src/app/build/outputs/apk/release/app-release.apk out/ResaleHelper-v0.5.1.apk
+          cp src/app/build/outputs/bundle/release/app-release.aab out/ResaleHelper-v0.5.1.aab
           cd src && SRC_SHA=$(git rev-parse HEAD) && cd ..
-          NOTES="현금화 도우미 v0.5.0 (광고 반영 최종) build from private source commit ${SRC_SHA}. Release APK/AAB signed with the upload key (Play App Signing)."
-          if gh release view v0.5.0 --repo tlsgusdlf33/G5 > /dev/null 2>&1; then
-            gh release upload v0.5.0 out/ResaleHelper-v0.5.0.apk out/ResaleHelper-v0.5.0.aab --repo tlsgusdlf33/G5 --clobber
+          NOTES="현금화 도우미 v0.5.1 (target SDK 36) build from private source commit ${SRC_SHA}. Release APK/AAB signed with the upload key (Play App Signing)."
+          if gh release view v0.5.1 --repo tlsgusdlf33/G5 > /dev/null 2>&1; then
+            gh release upload v0.5.1 out/ResaleHelper-v0.5.1.apk out/ResaleHelper-v0.5.1.aab --repo tlsgusdlf33/G5 --clobber
           else
-            gh release create v0.5.0 out/ResaleHelper-v0.5.0.apk out/ResaleHelper-v0.5.0.aab --repo tlsgusdlf33/G5 --title "현금화 도우미 v0.5.0 (광고 반영 최종)" --notes "$NOTES"
+            gh release create v0.5.1 out/ResaleHelper-v0.5.1.apk out/ResaleHelper-v0.5.1.aab --repo tlsgusdlf33/G5 --title "현금화 도우미 v0.5.1 (target SDK 36)" --notes "$NOTES"
           fi
