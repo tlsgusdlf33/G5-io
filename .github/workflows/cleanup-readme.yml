@@ -1,0 +1,20 @@
+name: Cleanup to README
+on:
+  workflow_dispatch:
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep only README
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          rm -rf .github
+          printf '%s\n' '현금화 도우미는 직접 빌드 방식으로 전환되어 소스·서명키는 비공개 통합 저장소에 백업되어 있습니다. 이 저장소는 무거운 앱용으로 유지됩니다.' > README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Keep only notice README'
+          git push
